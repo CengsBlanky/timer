@@ -29,7 +29,7 @@ func main() {
 
 	// Handle Ctrl-C
 	sigChan := make(chan os.Signal, 1)
-	signal.Notify(sigChan, syscall.SIGINT)
+	signal.Notify(sigChan, syscall.SIGINT, syscall.SIGTERM)
 
 	// Handle 'q' key press in goroutine
 	go func() {
@@ -37,6 +37,10 @@ func main() {
 		for {
 			_, err := os.Stdin.Read(buf[:])
 			if err != nil {
+				return
+			}
+			if buf[0] == 3 {
+				sigChan <- syscall.SIGINT
 				return
 			}
 			if buf[0] == 'q' || buf[0] == 'Q' {
